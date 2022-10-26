@@ -118,8 +118,45 @@ public class RPCCall {
 	 */
 	public RPCCall addListener (RPCCallListener cl) {
 		Objects.requireNonNull(cl);
-		if(state != RPCState.UNSENT)
+		if(state != RPCState.UNSENT) {
+			/** Don't throw, this will crash the thread and Android doesn't likey that
 			throw new IllegalStateException("can only attach listeners while call is not started yet");
+			 *
+			 * Instead, do what {@link #stateTransition(EnumSet, RPCState)} would do,
+			 * with made up oldState, and hope for the best.
+			 *
+			 * Not sure what use case causes us to get here, other than:
+			 *   at lbms.plugins.mldht.kad.RPCCall.addListener (RPCCall.java:122)
+			 *   at lbms.plugins.mldht.kad.RPCServer.dispatchCall (RPCServer.java:574)
+			 *   at lbms.plugins.mldht.kad.RPCServer.drainQueue (RPCServer.java:274)
+			 *   at lbms.plugins.mldht.kad.RPCServer.lambda$UKPaPqIlfxrAHv065r1JVQes1yE (RPCServer.java:28)
+			 *   at lbms.plugins.mldht.kad.-$$Lambda$RPCServer$UKPaPqIlfxrAHv065r1JVQes1yE.run (-.java:28)
+			 *   at the8472.utils.concurrent.SerializedTaskExecutor.lambda$onceMore$2 (SerializedTaskExecutor.java:71)
+			 *   at the8472.utils.concurrent.-$$Lambda$SerializedTaskExecutor$AbcL4_YEHdGTEDmpIFTJEnJ-URE.run (-.java:4)
+			 *   at lbms.plugins.mldht.kad.RPCServer.doCall (RPCServer.java:230)
+			 *   at lbms.plugins.mldht.kad.tasks.Task.lambda$rpcCall$1 (Task.java:273)
+			 *   at lbms.plugins.mldht.kad.tasks.Task.lambda$rpcCall$1$Task (Task.java:1)
+			 *   at lbms.plugins.mldht.kad.tasks.-$$Lambda$Task$goD6mNVCVMQTHdT8uCVVFAPydmk.run (-.java:1)
+			 *
+			 * which means it was added via {@link RPCServer#doCall(RPCCall)}, and
+			 * most likely was cancelled between the time it queued (doCall) and dispatched,
+			 * but could also be any of the other state changes if they are somehow
+			 * called in between.
+			 */
+			cl.stateTransition(this, RPCState.UNSENT, state);
+
+			switch(state) {
+				case TIMEOUT:
+					cl.onTimeout(this);
+					break;
+				case STALLED:
+					cl.onStall(this);
+					break;
+				case RESPONDED:
+					cl.onResponse(this, rspMsg);
+
+			}
+		}
 		listeners.add(cl);
 		return this;
 	}

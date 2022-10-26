@@ -66,7 +66,12 @@ public class ClosestSet {
 	}
 	
 	Stream<KBucketEntry> entries() {
-		return closest.stream();
+		// make a copy, otherwise
+		//   IllegalStateException: End size [x] is less than fixed size [y]
+		//   IllegalStateException: Accept exceeded fixed size of [x]
+		// probably because of concurrency issues
+		NavigableSet<KBucketEntry> copy = new ConcurrentSkipListSet<>(closest);
+		return copy.stream();
 	}
 	
 	public Key tail() {
