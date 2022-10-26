@@ -8,9 +8,6 @@ android {
         multiDexEnabled true
     }
 
-    lintOptions {
-        abortOnError false
-    }
 
     compileOptions {
         coreLibraryDesugaringEnabled true
@@ -40,6 +37,10 @@ android {
                 exclude 'test'
             }
         }
+    }
+    namespace 'mldht'
+    lint {
+        abortOnError false
     }
 }
 
