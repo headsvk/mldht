@@ -69,10 +69,22 @@ public class RPCServerManager {
 		Class<? extends InetAddress> type = dht.getType().PREFERRED_ADDRESS_TYPE;
 		
 		List<InetAddress> oldBindAddresses = validBindAddresses;
-		
+
+		// XXXX found out in the wild:
+		// java.lang.ClassCastException: j$.util.stream.Stream$VivifiedWrapper cannot be cast to java.util.stream.Stream
+		// at java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1390)
+		// at java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:482)
+		// at java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:472)
+		// at java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:708)
+		// at java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:235)
+		// at java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:501)
+		// at j$.util.stream.Stream$VivifiedWrapper.collect(Unknown Source:6)
+		// at lbms.plugins.mldht.kad.RPCServerManager.updateBindAddrs(RPCServerManager.java:70)
+		//
+		// Try alternative ArrayList::new and hope it works better in this edge case
 		List<InetAddress> newBindAddrs = AddressUtils.allAddresses().filter(type::isInstance)
 				.distinct()
-				.collect(Collectors.toCollection(() -> new ArrayList<>()));
+				.collect(Collectors.toCollection(ArrayList::new));
 		
 		newBindAddrs.add(AddressUtils.getAnyLocalAddress(type));
 		
