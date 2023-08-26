@@ -5,7 +5,13 @@
  ******************************************************************************/
 package lbms.plugins.mldht.kad.tasks;
 
-import java.util.*;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Deque;
+import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -21,7 +27,7 @@ import lbms.plugins.mldht.kad.tasks.Task.TaskState;
  */
 public class TaskManager {
 
-	private Map<RPCServer, ServerSet> taskSets;
+	private ConcurrentHashMap<RPCServer, ServerSet> taskSets;
 	private DHT					dht;
 	private AtomicInteger		next_id = new AtomicInteger();
 	private TaskListener		finishListener 	= t -> {
@@ -124,11 +130,8 @@ public class TaskManager {
 	
 	
 	public void dequeue() {
-		for (Iterator<RPCServer> iterator = taskSets.keySet()
-				.iterator(); iterator.hasNext(); ) {
-			RPCServer srv = iterator.next();
+		for(RPCServer srv : taskSets.keySet())
 			setFor(srv).ifPresent(ServerSet::dequeue);
-		}
 	}
 
 	/**

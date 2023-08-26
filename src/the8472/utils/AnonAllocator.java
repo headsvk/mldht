@@ -15,7 +15,6 @@ import java.nio.file.StandardOpenOption;
 
 public class AnonAllocator {
 
-	/*
 	static final boolean MAP_AND_UNLINK_SUPPORTED;
 
 	static {
@@ -24,6 +23,7 @@ public class AnonAllocator {
 		try {
 			ByteBuffer mapped;
 			p = Files.createTempFile("unlink-test", ".tmp");
+			//noinspection NewApi: desugared StandardOpenOption
 			FileChannel chan = FileChannel.open(p, StandardOpenOption.READ, StandardOpenOption.WRITE);
 			chan.write(ByteBuffer.allocate(4*1024));
 			mapped = chan.map(MapMode.READ_WRITE, 0, 4*1024);
@@ -46,18 +46,17 @@ public class AnonAllocator {
 
 		MAP_AND_UNLINK_SUPPORTED = result;
 	}
-	*/
-	
+
 	/**
 	 * on posix systems: allocates disk-backed bytebuffer and immediately unlinks the file
 	 * on others: simply returns a direct bytebuffer
 	 */
 	public static ByteBuffer allocate(int size) {
-/*
 		if(MAP_AND_UNLINK_SUPPORTED) {
 			try {
 				Path p = Files.createTempFile("anon-mapping", ".tmp");
 				ByteBuffer mapped;
+				//noinspection NewApi: verified desugared StandardOpenOption
 				FileChannel chan = FileChannel.open(p, StandardOpenOption.READ, StandardOpenOption.WRITE);
 				chan.position(size);
 				chan.write(ByteBuffer.allocate(1));
@@ -70,7 +69,6 @@ public class AnonAllocator {
 			}
 		}
 		
- */
 		return ByteBuffer.allocateDirect(size);
 	}
 

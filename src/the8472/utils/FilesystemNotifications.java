@@ -20,7 +20,6 @@ import java.util.function.BiConsumer;
 
 
 public class FilesystemNotifications {
-/*  Android: Not Used	
 	WatchService service;
 	
 	Thread t = new Thread(this::run, "FS-notify");
@@ -45,6 +44,13 @@ public class FilesystemNotifications {
 			while(true) {
 
 				WatchKey k = service.take();
+				//    .local v0, "k":Lj$/nio/file/WatchKey;
+				//    invoke-interface {v0}, Lj$/nio/file/WatchKey;->watchable()Lj$/nio/file/Watchable;
+				//
+				//    move-result-object v1
+				//
+				//    check-cast v1, Lj$/nio/file/Path;
+				//noinspection newapi: Seems desugared to me
 				Path dir = (Path) k.watchable();
 				k.pollEvents().forEach(e -> {
 					Path relative = (Path) e.context();
@@ -70,6 +76,7 @@ public class FilesystemNotifications {
 			toWatch = toWatch.getParent();
 		
 		try {
+			//noinspection newapi desugared to Lj$/nio/file/StandardWatchEventKinds;->ENTRY_MODIFY:Lj$/nio/file/WatchEvent$Kind;
 			WatchKey k = toWatch.register(service, StandardWatchEventKinds.ENTRY_MODIFY, StandardWatchEventKinds.ENTRY_CREATE, StandardWatchEventKinds.ENTRY_DELETE);
 		} catch (IOException e) {
 			// TODO Auto-generated catch block
@@ -78,5 +85,4 @@ public class FilesystemNotifications {
 		callbacks.put(p, callback);
 		
 	}
-*/
 }

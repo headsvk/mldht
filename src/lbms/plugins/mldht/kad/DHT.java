@@ -45,7 +45,9 @@ import lbms.plugins.mldht.kad.utils.PopulationEstimator;
 import lbms.plugins.mldht.utils.NIOConnectionManager;
 import the8472.utils.AndroidUtils;
 
-import java.io.*;
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.UncheckedIOException;
 import java.net.Inet4Address;
 import java.net.Inet6Address;
 import java.net.InetAddress;
@@ -54,6 +56,8 @@ import java.net.ProtocolFamily;
 import java.net.SocketException;
 import java.net.StandardProtocolFamily;
 import java.nio.ByteBuffer;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -157,7 +161,7 @@ public class DHT implements DHTBase {
 	private TaskManager						tman;
 	IDMismatchDetector						mismatchDetector;
 	NonReachableCache						unreachableCache;
-	private File							table_file;
+	private Path							table_file;
 	private boolean							useRouterBootstrapping;
 
 	private List<DHTStatsListener>			statsListeners;
@@ -684,11 +688,10 @@ public class DHT implements DHTBase {
 		this.config = config;
 		useRouterBootstrapping = !config.noRouterBootstrap();
 
-		File storagePath = config.getStoragePath();
-		if(!storagePath.isDirectory())
-			DHT.log("Warning: storage path " + storagePath +" is not a directory. DHT will not be able to persist state" , LogLevel.Info);
+		if(!Files.isDirectory(config.getStoragePath()))
+			DHT.log("Warning: storage path " + config.getStoragePath() +" is not a directory. DHT will not be able to persist state" , LogLevel.Info);
 		
-		table_file = new File(storagePath, type.shortName+"-table.cache");
+		table_file = config.getStoragePath().resolve(type.shortName+"-table.cache");
 
 		setStatus(DHTStatus.Stopped, DHTStatus.Initializing);
 		stats.resetStartedTimestamp();

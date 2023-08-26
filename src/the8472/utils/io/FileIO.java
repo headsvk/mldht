@@ -14,7 +14,6 @@ import java.nio.file.StandardCopyOption;
 import java.util.function.Consumer;
 
 public class FileIO {
-/* Not Used
 	public static void writeAndAtomicMove(Path targetName, Consumer<PrintWriter> write) throws IOException {
 		Path tempFile = Files.createTempFile(targetName.getParent(), targetName.getFileName().toString(), ".tmp");
 		
@@ -23,8 +22,8 @@ public class FileIO {
 			write.accept(statusWriter);
 	
 			statusWriter.close();
+			//noinspection NewAPI: desugared to Lj$/nio/file/StandardCopyOption;->ATOMIC_MOVE:Lj$/nio/file/StandardCopyOption; Lj$/nio/file/StandardCopyOption;->REPLACE_EXISTING:Lj$/nio/file/StandardCopyOption;
 			Files.move(tempFile, targetName, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
 		}
 	}
-*/
 }

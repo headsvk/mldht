@@ -25,6 +25,8 @@ import lbms.plugins.mldht.kad.RPCServer;
 import lbms.plugins.mldht.kad.RPCState;
 import lbms.plugins.mldht.kad.messages.MessageBase;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
@@ -451,8 +453,8 @@ public abstract class Task implements Comparable<Task> {
 		}
 	}
 	
-	public long age() {
-		return System.currentTimeMillis() - startTime;
+	public Duration age() {
+		return Duration.between(Instant.ofEpochMilli(startTime), Instant.now());
 	}
 	
 	@Override
@@ -476,9 +478,9 @@ public abstract class Task implements Comparable<Task> {
 		
 		if(startTime != 0) {
 			if(finishTime == 0)
-				b.append(" age:").append(age()).append("ms");
+				b.append(" age:").append(age());
 			else if(finishTime > 0)
-				b.append(" time to finish:").append(finishTime - startTime);
+				b.append(" time to finish:").append(Duration.between(Instant.ofEpochMilli(startTime), Instant.ofEpochMilli(finishTime)));
 		}
 		
 		b.append(" name:").append(info);
