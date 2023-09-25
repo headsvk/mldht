@@ -496,7 +496,13 @@ public class Node {
 		
 		Comparator<Key> comp = new Key.DistanceOrder(toInsert.getID());
 		
+		/* Android: Getting a lot of throws which crashes the thread 
 		Key closestLocalId = usedIDs.stream().min(comp).orElseThrow(() -> new IllegalStateException("expected to find a local ID"));
+		 */
+		Key closestLocalId = usedIDs.stream().min(comp).orElse(null);
+		if (closestLocalId == null) {
+			return false;
+		}
 		
 		KClosestNodesSearch search = new KClosestNodesSearch(closestLocalId, DHTConstants.MAX_ENTRIES_PER_BUCKET, dht);
 		
