@@ -634,6 +634,10 @@ public class DHT implements DHTBase {
 	
 	final RPCCallListener rpcListener = new RPCCallListener() {
 		public void stateTransition(RPCCall c, RPCState previous, RPCState current) {
+			if (!running) {
+				// We could get transition states after #stop, which NPEs on tman
+				return;
+			}
 			if(current == RPCState.RESPONDED)
 				mismatchDetector.add(c);
 			if(current == RPCState.RESPONDED || current == RPCState.TIMEOUT)
