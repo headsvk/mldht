@@ -86,8 +86,8 @@ import java.util.stream.Stream;
 public class DHT implements DHTBase {
 	
 	public static enum DHTtype {
-		IPV4_DHT("IPv4",20+4+2, 4+2, Inet4Address.class,20+8, 1450, StandardProtocolFamily.INET),
-		IPV6_DHT("IPv6",20+16+2, 16+2, Inet6Address.class,40+8, 1200, StandardProtocolFamily.INET6);
+		IPV4_DHT("IPv4",20+4+2, 4+2, Inet4Address.class,20+8, 1450),
+		IPV6_DHT("IPv6",20+16+2, 16+2, Inet6Address.class,40+8, 1200);
 		
 		public final int							HEADER_LENGTH;
 		public final int 							NODES_ENTRY_LENGTH;
@@ -95,8 +95,7 @@ public class DHT implements DHTBase {
 		public final Class<? extends InetAddress>	PREFERRED_ADDRESS_TYPE;
 		public final int							MAX_PACKET_SIZE;
 		public final String 						shortName;
-		public final ProtocolFamily					PROTO_FAMILY;
-		private DHTtype(String shortName, int nodeslength, int addresslength, Class<? extends InetAddress> addresstype, int header, int maxSize, ProtocolFamily family) {
+		private DHTtype(String shortName, int nodeslength, int addresslength, Class<? extends InetAddress> addresstype, int header, int maxSize) {
 			
 			this.shortName = shortName;
 			this.NODES_ENTRY_LENGTH = nodeslength;
@@ -104,7 +103,17 @@ public class DHT implements DHTBase {
 			this.ADDRESS_ENTRY_LENGTH = addresslength;
 			this.HEADER_LENGTH = header;
 			this.MAX_PACKET_SIZE = maxSize;
-			this.PROTO_FAMILY = family;
+		}
+
+		/*
+		 * A method rather than a field set in the constructor: on Android,
+		 * StandardProtocolFamily is API 24, and with minSdk 23 D8's API
+		 * outlining of that read inside this enum's static initializer dropped
+		 * the stores of IPV4_DHT/IPV6_DHT (NPE in values(), plugin init failed
+		 * in release builds only).
+		 */
+		public ProtocolFamily protocolFamily() {
+			return this == IPV4_DHT ? StandardProtocolFamily.INET : StandardProtocolFamily.INET6;
 		}
 		
 		public boolean canUseSocketAddress(InetSocketAddress addr) {
