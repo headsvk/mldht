@@ -20,6 +20,7 @@ import java.net.UnknownHostException;
 import java.nio.ByteBuffer;
 import java.nio.channels.DatagramChannel;
 import java.util.Collections;
+import java.util.Enumeration;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -153,7 +154,12 @@ public class AddressUtils {
 	
 	public static Stream<InetAddress> allAddresses() {
 		try {
-			return Collections.list(NetworkInterface.getNetworkInterfaces()).stream().filter(iface -> {
+			Enumeration<NetworkInterface> ifaces = NetworkInterface.getNetworkInterfaces();
+			// null when there are none (seen on Android when a VPN the process is
+			// bound to drops)
+			if (ifaces == null)
+				return Stream.empty();
+			return Collections.list(ifaces).stream().filter(iface -> {
 				try {
 					return iface.isUp();
 				} catch (SocketException e) {
